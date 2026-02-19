@@ -1,0 +1,39 @@
+package rules.loan
+
+import com.drools.model.LoanRequest
+import com.drools.model.LoanDecision
+
+rule "Reject low credit score"
+salience 100
+when
+    $req : LoanRequest(creditScore < 600)
+    $dec : LoanDecision()
+then
+    $dec.setApproved(false);
+    $dec.setRiskCategory("HIGH");
+    $dec.setDecisionReason("Credit score below minimum threshold");
+end
+
+rule "Approve premium customer"
+salience 80
+when
+    $req : LoanRequest(creditScore >= 750, income > 100000)
+    $dec : LoanDecision()
+then
+    $dec.setApproved(true);
+    $dec.setRiskCategory("LOW");
+    $dec.setInterestRate(7.5);
+    $dec.setDecisionReason("High credit score and income");
+end
+
+rule "Standard approval"
+salience 10
+when
+    $req : LoanRequest(creditScore >= 650)
+    $dec : LoanDecision(approved == false)
+then
+    $dec.setApproved(true);
+    $dec.setRiskCategory("MEDIUM");
+    $dec.setInterestRate(9.5);
+    $dec.setDecisionReason("Meets minimum eligibility criteria");
+end
